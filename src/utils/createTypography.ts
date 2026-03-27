@@ -33,13 +33,22 @@ export function createTypography(themeOverride?: Partial<TypographyTheme>) {
             transform,
             decoration,
             italic,
+            family,
             style: styleProp,
         } = props;
 
         const variantDef = theme.scale[variant];
-        const fontFamily = variantDef.family
-            ? theme.fonts[variantDef.family] ?? theme.fonts.sans
-            : theme.fonts.sans;
+        let fontFamily: string;
+
+        if (family) {
+            // Family prop: resolve as theme key first, then use as direct font name
+            fontFamily = theme.fonts[family] ?? family;
+        } else {
+            // Variant family: look up in theme, fallback to sans
+            fontFamily = variantDef.family
+                ? theme.fonts[variantDef.family] ?? theme.fonts.sans
+                : theme.fonts.sans;
+        }
 
         let resolved: TextStyle = {
             fontFamily,

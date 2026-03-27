@@ -41,6 +41,7 @@ export interface FontFamily {
     serif: string;
     mono: string;
     display?: string;
+    [key: string]: string | undefined;
 }
 
 export interface TypographyScale {
@@ -52,8 +53,8 @@ export interface TypographyScale {
     weight: TextStyle['fontWeight'];
     /** Letter spacing in px */
     letterSpacing?: number;
-    /** Font family key */
-    family?: keyof FontFamily;
+    /** Font family key or custom family name */
+    family?: string;
     /** Text transform */
     transform?: TextTransform;
 }
@@ -82,6 +83,8 @@ export interface TypographyProps extends Omit<TextProps, 'style'> {
     style?: TextStyle;
     /** Children */
     children?: React.ReactNode;
+    /** Font family - theme key or direct font name */
+    family?: string;
     /** Color override - Tailwind color class or hex */
     color?: string;
     /** Font size override */
