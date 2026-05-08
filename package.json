@@ -1,6 +1,6 @@
 {
   "name": "rn-typescale",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "A customizable typography system for React Native / Expo",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
