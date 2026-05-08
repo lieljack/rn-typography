@@ -1,5 +1,5 @@
 {
-  "name": "@lieljack/rn-typescale",
+  "name": "rn-typescale",
   "version": "0.0.1",
   "description": "A customizable typography system for React Native / Expo",
   "main": "dist/index.js",
