@@ -1,34 +1,32 @@
 {
-  "name": "rn-typography",
-  "version": "0.0.1-alpha",
-  "main": "./dist/index.js",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    }
-  },
+  "name": "@lieljack/rn-typescale",
+  "version": "0.0.1",
+  "description": "A customizable typography system for React Native / Expo",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/types/index.d.ts",
   "files": [
     "dist",
     "README.md"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts --external react react-native",
-    "test": "vitest run",
-    "lint": "echo 'No linter configured'"
+    "build": "tsup src/index.ts --format cjs,esm --dts --external react react-native expo-font",
+    "prepublishOnly": "npm run build"
   },
+  "keywords": [
+    "react-native",
+    "expo",
+    "typography",
+    "design-system"
+  ],
   "peerDependencies": {
-    "react": ">=19.0.0",
-    "react-native": ">=0.83.0"
+    "expo-font": ">=11.0.0",
+    "react": ">=18.0.0",
+    "react-native": ">=0.73.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.14",
-    "@types/react-native": "^0.72.8",
     "tsup": "^8.5.1",
-    "typescript": "^6.0.2",
-    "vitest": "^4.1.2"
+    "typescript": "^6.0.3"
   }
 }

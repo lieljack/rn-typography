@@ -1,26 +1,38 @@
-// ─── Components ──────────────────────────────────────────────────────────────
+import { buildNativeWindTypography } from "./nativewind";
+import { sizeScale, defaultFontFamily, FontFamilyConfig, TypeCategory, DisplaySize, HeadingSize, LabelSize, ParagraphSize } from "./tokens";
+import { TypographyProvider, TypographyProviderProps, useTypographyContext } from "./context";
+import { Typography, TypographyProps, Display, Heading, Label, Paragraph } from "./Typography";
+import { useTypography } from "./hooks/useTypography";
+import { useTypographyFonts } from "./hooks/useExpoFonts";
+
+// ─────────────────────────────────────────────
+// src/index.ts
+// ─────────────────────────────────────────────
 export {
-    Body, BodyLg, BodySm, Caption, Code, Display,
-    H1, H2, H3, H4, H5, H6, Label, Overline, Quote, Typography
-} from './components/Typography';
+    // Tokens & types
+    sizeScale,
+    defaultFontFamily,
+    type FontFamilyConfig,
+    type TypeCategory,
+    type DisplaySize,
+    type HeadingSize,
+    type LabelSize,
+    type ParagraphSize,
+    // Context / Provider
+    TypographyProvider,
+    type TypographyProviderProps,
+    useTypographyContext,
+    // Components
+    Typography,
+    type TypographyProps,
+    Display,
+    Heading,
+    Label,
+    Paragraph,
+    // Hooks
+    useTypography,
+    useTypographyFonts,
+    // NativeWind
+    buildNativeWindTypography,
+};
 
-// ─── Provider & hook ──────────────────────────────────────────────────────────
-export { TypographyProvider, useTypographyTheme } from './hooks/useTypographyTheme';
-
-// ─── Style hook ───────────────────────────────────────────────────────────────
-export { useTypographyStyle } from './hooks/useTypographyStyle';
-
-// ─── Factory ─────────────────────────────────────────────────────────────────
-export { createTypography } from './utils/createTypography';
-
-// ─── Default theme ───────────────────────────────────────────────────────────
-export { defaultTheme } from './utils/defaultTheme';
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-export type {
-    FontFamily,
-    FontSize,
-    FontWeight, LetterSpacing, LineHeight, TextAlign, TextDecoration, TextTransform, TypographyProps, TypographyProviderProps,
-    TypographyScale,
-    TypographyScaleMap, TypographyTheme, TypographyVariant
-} from './types';
