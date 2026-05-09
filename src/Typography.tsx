@@ -18,24 +18,111 @@ type TypographyVariant =
   | { category: "label"; size: LabelSize }
   | { category: "paragraph"; size: ParagraphSize };
 
+// ─────────────────────────────────────────────
+// Style modifier props
+// ─────────────────────────────────────────────
+
+export type TextAlign = "left" | "center" | "right" | "justify";
+
+export type TextWeight =
+  | "normal"
+  | "bold"
+  | "100"
+  | "200"
+  | "300"
+  | "400"
+  | "500"
+  | "600"
+  | "700"
+  | "800"
+  | "900";
+
+export type TypographyModifiers = {
+  /**
+   * Renders the text in italic.
+   * @example <Paragraph.Medium italic>Note: this is optional</Paragraph.Medium>
+   */
+  italic?: boolean;
+
+  /**
+   * Sets the text alignment.
+   * @example <Heading.Large align="center">Centered heading</Heading.Large>
+   */
+  align?: TextAlign;
+
+  /**
+   * Overrides the font weight.
+   * Note: the weight will only render correctly if the corresponding
+   * font file is loaded. Many custom fonts require a separate file per
+   * weight rather than relying on this prop.
+   * @example <Paragraph.Medium weight="700">Bold paragraph</Paragraph.Medium>
+   */
+  weight?: TextWeight;
+
+  /**
+   * Sets the text color.
+   * @example <Label.Small color="#ef4444">Error message</Label.Small>
+   */
+  color?: string;
+};
+
+// ─────────────────────────────────────────────
+// Main props type
+// ─────────────────────────────────────────────
+
 export type TypographyProps = TypographyVariant &
+  TypographyModifiers &
   TextProps & {
     style?: TextStyle | TextStyle[];
   };
 
+// ─────────────────────────────────────────────
+// Resolve modifier props → TextStyle
+// ─────────────────────────────────────────────
+
+function resolveModifiers(modifiers: TypographyModifiers): TextStyle {
+  const style: TextStyle = {};
+
+  if (modifiers.italic) style.fontStyle = "italic";
+  if (modifiers.align) style.textAlign = modifiers.align;
+  if (modifiers.weight) style.fontWeight = modifiers.weight;
+  if (modifiers.color) style.color = modifiers.color;
+
+  return style;
+}
+
+// ─────────────────────────────────────────────
+// Base component
+// ─────────────────────────────────────────────
+
 export const Typography = React.forwardRef<Text, TypographyProps>(
   (
-    { category, size, style, ...rest }: TypographyProps,
+    {
+      category,
+      size,
+      italic,
+      align,
+      weight,
+      color,
+      style,
+      ...rest
+    }: TypographyProps,
     ref: React.Ref<Text>,
   ) => {
     const { typeScale } = useTypographyContext();
     const token = (typeScale[category] as Record<string, TextStyle>)[
       size as string
     ];
-    return <Text ref={ref} style={[token, style]} {...rest} />;
+    const modifierStyle = resolveModifiers({ italic, align, weight, color });
+
+    return <Text ref={ref} style={[token, modifierStyle, style]} {...rest} />;
   },
 );
 Typography.displayName = "Typography";
+
+// ─────────────────────────────────────────────
+// Variant factory
+// ─────────────────────────────────────────────
 
 function makeVariant<C extends TypeCategory>(category: C, size: SizeFor<C>) {
   const Component = React.forwardRef<
@@ -57,6 +144,10 @@ function makeVariant<C extends TypeCategory>(category: C, size: SizeFor<C>) {
   Component.displayName = `${category}.${String(size)}`;
   return Component;
 }
+
+// ─────────────────────────────────────────────
+// Shorthand variants
+// ─────────────────────────────────────────────
 
 export const Display = {
   Large: makeVariant("display", "large"),

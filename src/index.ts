@@ -30,6 +30,9 @@ export {
 export {
     Typography,
     type TypographyProps,
+    type TypographyModifiers,
+    type TextAlign,
+    type TextWeight,
     Display,
     Heading,
     Label,
