@@ -9,8 +9,11 @@ A customizable, type-safe typography system for React Native and Expo. Define yo
 - **Type-safe** — fully typed variants for `display`, `heading`, `label`, and `paragraph` categories
 - **Composable** — use the `<Typography>` base component, pre-built shorthand variants, or the `useTypography` hook
 - **Themeable** — swap font families at runtime via `<TypographyProvider>`
+- **Zero boilerplate font loading** — pass font sources directly to the provider; it handles loading and blocks rendering until ready
+- **Google Fonts support** — works seamlessly with `@expo-google-fonts`
+- **Framework-agnostic loaders** — built-in loaders for Expo, bare React Native CLI, and system fonts; bring your own with a simple hook interface
 - **NativeWind / Tailwind support** — generate Tailwind `fontSize` config from the same scale
-- **Expo-ready** — built-in `useTypographyFonts` hook for `expo-font` loading
+- **Backwards compatible** — existing `fonts` prop still works if you manage loading yourself
 
 ---
 
@@ -24,8 +27,6 @@ yarn add rn-typescale
 
 ### Peer Dependencies
 
-Make sure these are installed in your project:
-
 ```bash
 npm install react react-native expo-font
 ```
@@ -37,11 +38,21 @@ npm install react react-native expo-font
 ### 1. Wrap your app with `TypographyProvider`
 
 ```tsx
-import { TypographyProvider } from 'rn-typescale';
+import { TypographyProvider, createExpoFontLoader } from 'rn-typescale';
+import { Inter_700Bold, Inter_500Medium, Inter_400Regular } from '@expo-google-fonts/inter';
 
 export default function App() {
   return (
-    <TypographyProvider>
+    <TypographyProvider
+      loader={createExpoFontLoader()}
+      fontSources={{
+        bold:    { type: 'google', fontObject: { Inter_700Bold },    name: 'Inter_700Bold' },
+        medium:  { type: 'google', fontObject: { Inter_500Medium },  name: 'Inter_500Medium' },
+        regular: { type: 'google', fontObject: { Inter_400Regular }, name: 'Inter_400Regular' },
+      }}
+      fallback={<SplashScreen />}
+      onFontsLoaded={() => SplashScreen.hideAsync()}
+    >
       <YourApp />
     </TypographyProvider>
   );
@@ -67,52 +78,180 @@ export function HomeScreen() {
 
 ---
 
-## Custom Fonts
+## Font Loading
 
-Pass your own font family names to `TypographyProvider`. The keys map to the three font weight roles used across the scale.
+The provider supports three font source types and three built-in loaders. Mix and match as needed.
+
+### Font source types
+
+| Type | Description |
+|---|---|
+| `'google'` | A font from `@expo-google-fonts` |
+| `'asset'` | A local `.ttf` / `.otf` file bundled with your app |
+| `'system'` | A font already available on the device — no loading needed |
+
+### Google Fonts (Expo)
+
+Install the font package from `@expo-google-fonts`:
+
+```bash
+npx expo install @expo-google-fonts/inter
+```
+
+```tsx
+import { Inter_700Bold, Inter_500Medium, Inter_400Regular } from '@expo-google-fonts/inter';
+import { TypographyProvider, createExpoFontLoader } from 'rn-typescale';
+
+<TypographyProvider
+  loader={createExpoFontLoader()}
+  fontSources={{
+    bold:    { type: 'google', fontObject: { Inter_700Bold },    name: 'Inter_700Bold' },
+    medium:  { type: 'google', fontObject: { Inter_500Medium },  name: 'Inter_500Medium' },
+    regular: { type: 'google', fontObject: { Inter_400Regular }, name: 'Inter_400Regular' },
+  }}
+  fallback={<SplashScreen />}
+  onFontsLoaded={() => SplashScreen.hideAsync()}
+>
+  <App />
+</TypographyProvider>
+```
+
+### Local Asset Files (Expo)
+
+```tsx
+import { TypographyProvider, createExpoFontLoader } from 'rn-typescale';
+
+<TypographyProvider
+  loader={createExpoFontLoader({
+    bold:    'Inter-Bold',
+    medium:  'Inter-Medium',
+    regular: 'Inter-Regular',
+  })}
+  fontSources={{
+    bold:    { type: 'asset', file: require('./assets/fonts/Inter-Bold.ttf') },
+    medium:  { type: 'asset', file: require('./assets/fonts/Inter-Medium.ttf') },
+    regular: { type: 'asset', file: require('./assets/fonts/Inter-Regular.ttf') },
+  }}
+  fallback={<SplashScreen />}
+>
+  <App />
+</TypographyProvider>
+```
+
+### Mixed Sources
+
+You can mix source types across the three roles:
+
+```tsx
+import { Inter_700Bold } from '@expo-google-fonts/inter';
+
+<TypographyProvider
+  loader={createExpoFontLoader({ medium: 'Inter-Medium', regular: 'Inter-Regular' })}
+  fontSources={{
+    bold:    { type: 'google', fontObject: { Inter_700Bold }, name: 'Inter_700Bold' },
+    medium:  { type: 'asset', file: require('./assets/fonts/Inter-Medium.ttf') },
+    regular: { type: 'system', name: 'System' },
+  }}
+>
+  <App />
+</TypographyProvider>
+```
+
+### System Fonts
+
+System fonts require no loading step and are always immediately available:
+
+```tsx
+import { TypographyProvider, createSystemFontLoader } from 'rn-typescale';
+
+<TypographyProvider
+  loader={createSystemFontLoader()}
+  fontSources={{
+    bold:    { type: 'system', name: 'Georgia' },
+    medium:  { type: 'system', name: 'Georgia' },
+    regular: { type: 'system', name: 'Georgia' },
+  }}
+>
+  <App />
+</TypographyProvider>
+```
+
+### Bare React Native CLI
+
+For projects without Expo, use `createRNFontLoader`. Pass any object that implements `{ loadAsync(map): Promise<void> }`:
+
+```tsx
+import * as Font from 'expo-font';
+import { TypographyProvider, createRNFontLoader } from 'rn-typescale';
+
+<TypographyProvider
+  loader={createRNFontLoader(Font, {
+    bold:    'Inter-Bold',
+    medium:  'Inter-Medium',
+    regular: 'Inter-Regular',
+  })}
+  fontSources={{
+    bold:    { type: 'asset', file: require('./assets/fonts/Inter-Bold.ttf') },
+    medium:  { type: 'asset', file: require('./assets/fonts/Inter-Medium.ttf') },
+    regular: { type: 'asset', file: require('./assets/fonts/Inter-Regular.ttf') },
+  }}
+>
+  <App />
+</TypographyProvider>
+```
+
+### Custom Loader
+
+A loader is just a React hook with this signature:
+
+```ts
+type FontLoader = (sources: FontSourceConfig) => {
+  fonts: FontFamilyConfig;
+  loaded: boolean;
+  error: Error | null;
+};
+```
+
+Write your own to integrate with any font loading library:
+
+```ts
+import { FontLoader } from 'rn-typescale';
+
+const useMyCustomLoader: FontLoader = (sources) => {
+  // load fonts however you like
+  return { fonts: { bold: '...', medium: '...', regular: '...' }, loaded: true, error: null };
+};
+
+<TypographyProvider loader={useMyCustomLoader} fontSources={...} />
+```
+
+### Callbacks
+
+The provider exposes `onFontsLoaded` and `onFontError` for reacting to loading state:
+
+```tsx
+<TypographyProvider
+  loader={createExpoFontLoader()}
+  fontSources={...}
+  onFontsLoaded={() => SplashScreen.hideAsync()}
+  onFontError={(err) => crashlytics().recordError(err)}
+>
+```
+
+### Self-managed Loading (legacy)
+
+If you prefer to handle font loading yourself, pass resolved font family name strings directly. This is the original API and remains fully supported:
 
 ```tsx
 <TypographyProvider
   fonts={{
-    bold: 'Inter-Bold',       // used for Display & Heading
-    medium: 'InterText-Medium', // used for Label
-    regular: 'InterText-Regular', // used for Paragraph
+    bold:    'Inter-Bold',
+    medium:  'Inter-Medium',
+    regular: 'Inter-Regular',
   }}
 >
-  <YourApp />
+  <App />
 </TypographyProvider>
-```
-
-### Loading fonts with Expo
-
-Use the `useTypographyFonts` hook alongside `expo-font`:
-
-```tsx
-import { useTypographyFonts, TypographyProvider } from 'rn-typescale';
-
-const fontAssets = {
-  bold:    require('./assets/fonts/Inter-Bold.ttf'),
-  medium:  require('./assets/fonts/InterText-Medium.ttf'),
-  regular: require('./assets/fonts/InterText-Regular.ttf'),
-};
-
-const fontNames = {
-  bold: 'Inter-Bold',
-  medium: 'InterText-Medium',
-  regular: 'InterText-Regular',
-};
-
-export default function App() {
-  const [loaded, error] = useTypographyFonts(fontAssets, fontNames);
-
-  if (!loaded && !error) return null;
-
-  return (
-    <TypographyProvider fonts={fontNames}>
-      <YourApp />
-    </TypographyProvider>
-  );
-}
 ```
 
 ---
@@ -145,7 +284,7 @@ Pre-built components for every token in the scale. All props from React Native's
 
 ```tsx
 <Display.XSmall style={{ color: '#111' }}>Section Title</Display.XSmall>
-<Heading.XXLarge numberOfLines={1}>Truncated Long Heading</Heading.XXLarge>
+<Heading.XXLarge numberOfLines={1}>Truncated Heading</Heading.XXLarge>
 <Label.Medium>Form field label</Label.Medium>
 ```
 
@@ -155,7 +294,7 @@ Pre-built components for every token in the scale. All props from React Native's
 
 ### `useTypography(category, size)`
 
-Returns the `TextStyle` object for a given token. Useful when you need to apply typography styles to non-text elements or compose styles manually.
+Returns the `TextStyle` object for a given token. Useful when applying typography styles to non-text elements or composing styles manually.
 
 ```tsx
 import { useTypography } from 'rn-typescale';
@@ -168,15 +307,15 @@ function MyComponent() {
 
 ### `useTypographyContext()`
 
-Access the resolved font config and full type scale directly from the context.
+Access the resolved font config and full type scale directly from context.
 
 ```tsx
 import { useTypographyContext } from 'rn-typescale';
 
 function Debug() {
   const { fonts, typeScale } = useTypographyContext();
-  console.log(fonts.bold); // 'Inter-Bold'
-  console.log(typeScale.heading.large); // { fontSize: 32, lineHeight: 40, fontFamily: 'Inter-Bold' }
+  console.log(fonts.bold);               // 'Inter_700Bold'
+  console.log(typeScale.heading.large);  // { fontSize: 32, lineHeight: 40, fontFamily: 'Inter_700Bold' }
 }
 ```
 
@@ -186,7 +325,7 @@ function Debug() {
 
 ### Display
 
-| Size | `fontSize` | `lineHeight` | Font weight |
+| Size | `fontSize` | `lineHeight` | Weight |
 |---|---|---|---|
 | `large` | 96 | 112 | Bold |
 | `medium` | 52 | 64 | Bold |
@@ -195,7 +334,7 @@ function Debug() {
 
 ### Heading
 
-| Size | `fontSize` | `lineHeight` | Font weight |
+| Size | `fontSize` | `lineHeight` | Weight |
 |---|---|---|---|
 | `xxLarge` | 40 | 52 | Bold |
 | `xLarge` | 36 | 44 | Bold |
@@ -206,7 +345,7 @@ function Debug() {
 
 ### Label
 
-| Size | `fontSize` | `lineHeight` | Font weight |
+| Size | `fontSize` | `lineHeight` | Weight |
 |---|---|---|---|
 | `large` | 18 | 24 | Medium |
 | `medium` | 16 | 20 | Medium |
@@ -215,7 +354,7 @@ function Debug() {
 
 ### Paragraph
 
-| Size | `fontSize` | `lineHeight` | Font weight |
+| Size | `fontSize` | `lineHeight` | Weight |
 |---|---|---|---|
 | `large` | 18 | 28 | Regular |
 | `medium` | 16 | 24 | Regular |
@@ -237,23 +376,23 @@ module.exports = {
     extend: {
       ...buildNativeWindTypography(),
       fontFamily: {
-        'inter-bold':    ['Inter-Bold'],
-        'inter-medium':  ['InterText-Medium'],
-        'inter-regular': ['InterText-Regular'],
+        'inter-bold':    ['Inter_700Bold'],
+        'inter-medium':  ['Inter_500Medium'],
+        'inter-regular': ['Inter_400Regular'],
       },
     },
   },
 };
 ```
 
-This generates class names following the pattern `text-{category}-{size}`:
+Generated class names follow the pattern `text-{category}-{size}`:
 
 ```tsx
 <Text className="text-heading-large font-inter-bold">Hello</Text>
 <Text className="text-paragraph-medium font-inter-regular">Body text</Text>
 ```
 
-Available classes:
+Full list of generated classes:
 
 ```
 text-display-large    text-display-medium   text-display-small    text-display-xSmall
@@ -267,16 +406,28 @@ text-paragraph-large  text-paragraph-medium text-paragraph-small  text-paragraph
 
 ## TypeScript
 
-All types are exported and fully inferred:
+All types are exported:
 
 ```ts
 import type {
+  // Font sources
+  FontSource,
+  FontSourceConfig,
+  AssetFontSource,
+  GoogleFontSource,
+  SystemFontSource,
+  // Font loaders
+  FontLoader,
+  FontLoaderResult,
+  // Font family names
   FontFamilyConfig,
+  // Type scale
   TypeCategory,
   DisplaySize,
   HeadingSize,
   LabelSize,
   ParagraphSize,
+  // Component & provider props
   TypographyProps,
   TypographyProviderProps,
 } from 'rn-typescale';
@@ -286,9 +437,9 @@ import type {
 
 ## Default Font Families
 
-The package ships with `UberMove` as the default font family. You almost certainly want to override this with your own fonts via `TypographyProvider`.
+The package defaults to `UberMove` font names. Override them via `TypographyProvider` — either with the `fonts` prop (manual mode) or by setting the `name` field on each `FontSource`.
 
-| Role | Default font name |
+| Role | Default |
 |---|---|
 | `bold` | `UberMove-Bold` |
 | `medium` | `UberMoveText-Medium` |

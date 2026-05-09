@@ -1,38 +1,49 @@
-import { buildNativeWindTypography } from "./nativewind";
-import { sizeScale, defaultFontFamily, FontFamilyConfig, TypeCategory, DisplaySize, HeadingSize, LabelSize, ParagraphSize } from "./tokens";
-import { TypographyProvider, TypographyProviderProps, useTypographyContext } from "./context";
-import { Typography, TypographyProps, Display, Heading, Label, Paragraph } from "./Typography";
-import { useTypography } from "./hooks/useTypography";
-import { useTypographyFonts } from "./hooks/useExpoFonts";
-
 // ─────────────────────────────────────────────
 // src/index.ts
 // ─────────────────────────────────────────────
+
+// Tokens & types
 export {
-    // Tokens & types
     sizeScale,
     defaultFontFamily,
     type FontFamilyConfig,
+    type FontSourceConfig,
+    type FontSource,
+    type AssetFontSource,
+    type GoogleFontSource,
+    type SystemFontSource,
     type TypeCategory,
     type DisplaySize,
     type HeadingSize,
     type LabelSize,
     type ParagraphSize,
-    // Context / Provider
+} from './tokens';
+
+// Context / Provider
+export {
     TypographyProvider,
     type TypographyProviderProps,
     useTypographyContext,
-    // Components
+} from './context';
+
+// Components
+export {
     Typography,
     type TypographyProps,
     Display,
     Heading,
     Label,
     Paragraph,
-    // Hooks
-    useTypography,
-    useTypographyFonts,
-    // NativeWind
-    buildNativeWindTypography,
-};
+} from './Typography';
 
+// Hooks
+export { useTypography } from './hooks/useTypography';
+
+// Font loaders
+export { createExpoFontLoader } from './loaders/ExpoFontLoader';
+export { createRNFontLoader } from './loaders/RNFontLoader';
+export { createSystemFontLoader } from './loaders/SystemFontLoader';
+export type { FontLoader, FontLoaderResult } from './loaders/types';
+
+// NativeWind / Tailwind
+export { buildNativeWindTypography } from './nativewind';
